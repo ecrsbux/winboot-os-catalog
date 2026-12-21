@@ -1,0 +1,84 @@
+name: Update OS Catalog
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate updated catalog.json
+        run: |
+          cat <<'EOF' > catalog.json
+          [
+            {
+              "id": "alpine-standard-x64",
+              "osFamily": "Linux",
+              "displayName": "Alpine Linux Standard (3.25.1)",
+              "edition": "Standard Live/Install ISO",
+              "language": "English (US)",
+              "architecture": "64-bit (x64)",
+              "fileName": "alpine-standard-3.25.1-x86_64.iso",
+              "directDownloadUri": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/alpine-standard-3.25.1-x86_64.iso",
+              "officialPageUri": "https://alpinelinux.org/downloads/",
+              "estimatedSizeBytes": 396361728,
+              "expectedSha256": null,
+              "isDynamicUrl": false
+            },
+            {
+              "id": "ubuntu-24.04-desktop-x64",
+              "osFamily": "Linux",
+              "displayName": "Ubuntu 24.04.2 LTS Desktop",
+              "edition": "Desktop Live ISO",
+              "language": "English (US)",
+              "architecture": "64-bit (x64)",
+              "fileName": "ubuntu-24.04.2-desktop-amd64.iso",
+              "directDownloadUri": "https://releases.ubuntu.com/24.04/ubuntu-24.04.2-desktop-amd64.iso",
+              "officialPageUri": "https://ubuntu.com/download/desktop",
+              "estimatedSizeBytes": 6203355136,
+              "expectedSha256": null,
+              "isDynamicUrl": false
+            },
+            {
+              "id": "win11-multi-en-us-x64",
+              "osFamily": "Windows11",
+              "displayName": "Windows 11 (Multi-Edition)",
+              "edition": "All Editions (Complete Multi-Edition ISO)",
+              "language": "English (US)",
+              "architecture": "64-bit (x64)",
+              "fileName": "Win11_English_x64.iso",
+              "directDownloadUri": null,
+              "officialPageUri": "https://www.microsoft.com/software-download/windows11",
+              "estimatedSizeBytes": 5800000000,
+              "expectedSha256": null,
+              "isDynamicUrl": true
+            },
+            {
+              "id": "win10-multi-en-us-x64",
+              "osFamily": "Windows10",
+              "displayName": "Windows 10 (Multi-Edition)",
+              "edition": "All Editions (Complete Multi-Edition ISO)",
+              "language": "English (US)",
+              "architecture": "64-bit (x64)",
+              "fileName": "Win10_English_x64.iso",
+              "directDownloadUri": null,
+              "officialPageUri": "https://www.microsoft.com/software-download/windows10",
+              "estimatedSizeBytes": 6100000000,
+              "expectedSha256": null,
+              "isDynamicUrl": true
+            }
+          ]
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet catalog.json; then
+            git add catalog.json
+            git commit -m "chore: sync catalog.json"
+            git push
+          fi
